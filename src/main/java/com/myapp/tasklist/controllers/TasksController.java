@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.myapp.tasklist.objects.TaskDto;
+import com.myapp.tasklist.models.Tasks;
 import com.myapp.tasklist.services.TasksService;
 
 @RestController
@@ -24,32 +24,32 @@ public class TasksController {
     }
 
     @GetMapping("/all")
-    public List<TaskDto> getTasks() {
+    public List<Tasks> getTasks() {
         return tasks.getAllTaskList();
     }
 
     @GetMapping("/todo")
-    public List<TaskDto> getToDo() {
+    public List<Tasks> getToDo() {
         return tasks.getToDoTaskList();
     }
 
     @GetMapping("/done")    
-    public List<TaskDto> getDone() {
+    public List<Tasks> getDone() {
         return tasks.getDoneTaskList();
     }
 
     @GetMapping("/task")
-    public TaskDto getMethodName(@RequestParam int id) {
+    public Tasks getMethodName(@RequestParam int id) {
         return tasks.getTaskById(id);
     }
     
     @PostMapping("/add")
-    public void setNewTask(@RequestBody TaskDto entity) {
+    public void setNewTask(@RequestBody Tasks entity) {
         tasks.setNewTask(entity);
     }
 
     @PatchMapping("/complete")
-    public void setTaskDone(@RequestBody TaskDto entity) {
+    public void setTaskDone(@RequestBody Tasks entity) {
         tasks.setTaskDone(entity);
     }
 }

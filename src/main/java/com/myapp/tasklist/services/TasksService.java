@@ -1,6 +1,5 @@
 package com.myapp.tasklist.services;
 
-import static com.myapp.tasklist.utils.DatabaseUtils.EQUAL;
 import static com.myapp.tasklist.utils.DatabaseUtils.where;
 
 import java.util.List;
@@ -9,7 +8,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 
-import com.myapp.tasklist.objects.TaskDto;
+import com.myapp.tasklist.models.Tasks;
+import com.myapp.tasklist.utils.DatabaseOps;
 
 @Service
 public class TasksService {
@@ -20,15 +20,15 @@ public class TasksService {
         this.jdbc = jbdc;
     }
 
-    private static final RowMapper<TaskDto> mapper = (rs, rowNum) -> new TaskDto(
-        rs.getInt(TaskDto.ID),
-        rs.getString(TaskDto.TITLE),
-        rs.getBoolean(TaskDto.DONE),
-        rs.getTimestamp(TaskDto.DATE_ADDED),
-        rs.getTimestamp(TaskDto.DATE_DONE)
+    private static final RowMapper<Tasks> mapper = (rs, rowNum) -> new Tasks(
+        rs.getInt(Tasks.ID),
+        rs.getString(Tasks.TITLE),
+        rs.getBoolean(Tasks.IS_DONE),
+        rs.getTimestamp(Tasks.DATE_ADDED),
+        rs.getTimestamp(Tasks.DATE_DONE)
     );
 
-    private List<TaskDto> getTaskList(String whereClause) {
+    private List<Tasks> getTaskList(String whereClause) {
 
         String query = String.format("SELECT * FROM tasks WHERE %s", whereClause);
 
@@ -37,35 +37,34 @@ public class TasksService {
         return jdbc.query(query, mapper);
     }
 
-    public List<TaskDto> getAllTaskList() {
-        return getTaskList(where("1", EQUAL, "1"));
+    public List<Tasks> getAllTaskList() {
+        return getTaskList(where("1", DatabaseOps.EQUALS, 1));
     }
 
-    public List<TaskDto> getToDoTaskList() {
-        return getTaskList(where(TaskDto.DONE, EQUAL, false));
+    public List<Tasks> getToDoTaskList() {
+        return getTaskList(where(Tasks.IS_DONE, DatabaseOps.EQUALS, false));
     }
     
-    public List<TaskDto> getDoneTaskList() {
-        return getTaskList(where(TaskDto.DONE, EQUAL, true));
+    public List<Tasks> getDoneTaskList() {
+        return getTaskList(where(Tasks.IS_DONE, DatabaseOps.EQUALS, true));
     }
 
-    public TaskDto getTaskById(int id) {
-        return getTaskList(where(TaskDto.ID, EQUAL, id)).get(0);
+    public Tasks getTaskById(int id) {
+        return getTaskList(where(Tasks.ID, DatabaseOps.EQUALS, id)).get(0);
     }
 
-    public void setNewTask(TaskDto dto) {
+    public void setNewTask(Tasks dto) {
 
-        String query = String.format("INSERT INTO tasks ( %s ) VALUES ( ? )", TaskDto.TITLE);
+        String query = String.format("INSERT INTO tasks ( %s ) VALUES ( ? )", Tasks.TITLE);
         
-        jdbc.update(query, dto.task_title());
+        jdbc.update(query, dto.title());
     }
 
-    public void setTaskDone(TaskDto dto) {
+    public void setTaskDone(Tasks task) {
 
-        String query = String.format("UPDATE tasks SET %s = true, %s = CURRENT_TIMESTAMP() WHERE %s = ?", TaskDto.DONE, TaskDto.DATE_DONE, TaskDto.ID);
+        String query = String.format("UPDATE tasks SET %s = true, %s = CURRENT_TIMESTAMP() WHERE %s = ?", Tasks.IS_DONE, Tasks.DATE_DONE, Tasks.ID);
 
-        jdbc.update(query, String.valueOf(dto.id()));
-
+        jdbc.update(query, String.valueOf(task.id()));
     }
         
 }

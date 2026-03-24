@@ -10,19 +10,20 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 @SpringBootTest
-@ActiveProfiles("test")
 @AutoConfigureMockMvc
+@ActiveProfiles("test")
 public class TasksControllerTest {
 
-    @Autowired MockMvc mvc;
+    @Autowired 
+    private MockMvc mvc;
 
     @Test
     public void getAllTaskListTest() throws Exception {
@@ -42,14 +43,6 @@ public class TasksControllerTest {
 
     @Test
     public void getDoneTaskListTest() throws Exception{
-        mvc.perform(get("/tasks/done")).andExpectAll(
-            status().isOk(),
-            jsonPath("$", hasSize(1))
-        );
-    } 
-
-    @Test
-    public void getTaskByIdTest() throws Exception{
         mvc.perform(get("/tasks/done")).andExpectAll(
             status().isOk(),
             jsonPath("$", hasSize(1))

@@ -1,6 +1,5 @@
 package com.myapp.tasklist.utils;
 
-import static com.myapp.tasklist.utils.DatabaseUtils.EQUAL;
 import static com.myapp.tasklist.utils.DatabaseUtils.and;
 import static com.myapp.tasklist.utils.DatabaseUtils.or;
 import static com.myapp.tasklist.utils.DatabaseUtils.where;
@@ -11,21 +10,21 @@ public class DatabaseUtilsTest {
 
     @Test
     public void testWhereString() {
-        String clause = where("column", EQUAL, "value");
+        String clause = where("column", DatabaseOps.EQUALS, "value");
 
         assert clause.equals("column = 'value'");
     }
 
     @Test
     public void testWhereInt() {
-        String clause = where("column", EQUAL, 1);
+        String clause = where("column", DatabaseOps.EQUALS, 1);
 
         assert clause.equals("column = 1");
     }
 
     @Test
     public void testWhereBoolean() {
-        String clause = where("column", EQUAL, true);
+        String clause = where("column", DatabaseOps.EQUALS, true);
 
         assert clause.equals("column = true");
     }
@@ -33,24 +32,24 @@ public class DatabaseUtilsTest {
     @Test
     public void testAnd() {
         String clause = and( 
-            where("column", EQUAL, 1), 
-            where("other_column", DatabaseUtils.NOT_EQUAL, "value") 
+            where("column", DatabaseOps.EQUALS, 1), 
+            where("other_column", DatabaseOps.NOT_EQUALS, "value") 
         );
 
         System.out.println(clause);
 
-        assert clause.equals("column = 1 AND other_column != 'value'");
+        assert clause.equals("(column = 1 AND other_column != 'value')");
     }
 
     @Test
     public void testOr() {
         String clause = or( 
-            where("column", EQUAL, 1), 
-            where("other_column", DatabaseUtils.NOT_EQUAL, "value") 
+            where("column", DatabaseOps.EQUALS, 1), 
+            where("other_column", DatabaseOps.NOT_EQUALS, "value") 
         );
 
         System.out.println(clause);
 
-        assert clause.equals("column = 1 OR other_column != 'value'");
+        assert clause.equals("(column = 1 OR other_column != 'value')");
     }
 }
